@@ -2,7 +2,7 @@
   "use strict";
 
   const DEMO_PIN = "1234";
-  const STORAGE_KEY = "novapay-demo-v1";
+  const STORAGE_KEY = "novapay-demo-v2";
 
   const defaultState = {
     balance: 248750,
@@ -24,13 +24,18 @@
   };
 
   const categoryIcons = {
-    food: "🍔",
-    income: "💰",
-    sub: "🎵",
-    transfer: "↔",
-    transport: "⛽",
-    shop: "🛒",
-    other: "•",
+    food: "restaurant",
+    income: "savings",
+    sub: "music_note",
+    transfer: "swap_horiz",
+    transport: "local_gas_station",
+    shop: "shopping_bag",
+    other: "receipt_long",
+  };
+
+  const themeColors = {
+    dark: "#1a1c1e",
+    light: "#fdfcff",
   };
 
   let state = loadState();
@@ -38,6 +43,10 @@
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
+
+  function icon(name) {
+    return `<span class="material-symbols-outlined">${name}</span>`;
+  }
 
   function daysAgo(n) {
     const d = new Date();
@@ -49,6 +58,8 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) return { ...defaultState, ...JSON.parse(raw) };
+      const legacy = localStorage.getItem("novapay-demo-v1");
+      if (legacy) return { ...defaultState, ...JSON.parse(legacy) };
     } catch (_) {}
     return structuredClone(defaultState);
   }
@@ -80,7 +91,7 @@
 
   function toast(msg) {
     const el = document.createElement("div");
-    el.className = "toast";
+    el.className = "snackbar";
     el.textContent = msg;
     $("#toasts").appendChild(el);
     setTimeout(() => el.remove(), 3000);
@@ -88,8 +99,14 @@
 
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
+    const meta = $("#meta-theme");
+    if (meta) meta.content = themeColors[state.theme] || themeColors.dark;
     const label = $("#theme-label");
     if (label) label.textContent = state.theme === "dark" ? "Тёмная" : "Светлая";
+    const themeBtn = document.querySelector('[data-setting="theme"] .material-symbols-outlined');
+    if (themeBtn) {
+      themeBtn.textContent = state.theme === "dark" ? "dark_mode" : "light_mode";
+    }
   }
 
   function renderBalance() {
@@ -110,24 +127,23 @@
 
   function renderTransactions(limit) {
     const list = limit ? state.transactions.slice(0, limit) : state.transactions;
-    const html = list
+    return list
       .map(
-        (tx, i) => `
-      <li class="tx-item" style="animation-delay:${i * 0.05}s">
-        <span class="tx-item__icon tx-item__icon--${tx.amount > 0 ? "in" : "out"}">
-          ${categoryIcons[tx.category] || categoryIcons.other}
+        (tx) => `
+      <li class="list-item-row">
+        <span class="list-item-row__icon list-item-row__icon--${tx.amount > 0 ? "in" : ""}">
+          ${icon(categoryIcons[tx.category] || categoryIcons.other)}
         </span>
-        <div class="tx-item__body">
-          <p class="tx-item__title">${escapeHtml(tx.title)}</p>
-          <p class="tx-item__meta">${formatDate(tx.date)}</p>
+        <div class="list-item-row__body">
+          <p class="list-item-row__title">${escapeHtml(tx.title)}</p>
+          <p class="body-small muted">${formatDate(tx.date)}</p>
         </div>
-        <span class="tx-item__amount tx-item__amount--${tx.amount > 0 ? "pos" : "neg"}">
+        <span class="list-item-row__amount list-item-row__amount--${tx.amount > 0 ? "pos" : ""}">
           ${formatMoney(tx.amount, true)}
         </span>
       </li>`
       )
       .join("");
-    return html;
   }
 
   function escapeHtml(s) {
@@ -146,12 +162,12 @@
       .map(
         (c) => `
       <div class="card-manage" data-card-id="${c.id}">
-        <div class="card-manage__row">
+        <div class="card-manage__head">
           <div>
-            <strong>${escapeHtml(c.name)}</strong>
-            <p class="muted tiny">•••• ${c.last4} · ${c.type === "virtual" ? "Виртуальная" : "Дебетовая"}</p>
+            <p class="title-medium">${escapeHtml(c.name)}</p>
+            <p class="body-small muted">•••• ${c.last4} · ${c.type === "virtual" ? "Виртуальная" : "Дебетовая"}</p>
           </div>
-          <span class="muted">${c.frozen ? "🔒 Заморожена" : "✓ Активна"}</span>
+          <span class="body-small muted">${c.frozen ? icon("lock") + " Заморожена" : icon("check_circle")}</span>
         </div>
         <div class="card-manage__actions">
           <button type="button" data-card-action="freeze">${c.frozen ? "Разморозить" : "Заморозить"}</button>
@@ -174,24 +190,28 @@
     const displayIncome = Math.round(income * (period === "month" ? 1 : 0.3));
 
     $("#stats-grid").innerHTML = `
-      <div class="stat-box">
-        <p class="stat-box__label">Расходы</p>
-        <p class="stat-box__value">${formatMoney(-displaySpent)}</p>
+      <div class="stat-tile">
+        <p class="stat-tile__label">Расходы</p>
+        <p class="stat-tile__value">${formatMoney(-displaySpent)}</p>
       </div>
-      <div class="stat-box">
-        <p class="stat-box__label">Доходы</p>
-        <p class="stat-box__value" style="color:var(--accent)">${formatMoney(displayIncome)}</p>
+      <div class="stat-tile">
+        <p class="stat-tile__label">Доходы</p>
+        <p class="stat-tile__value stat-tile__value--primary">${formatMoney(displayIncome)}</p>
       </div>
-      <div class="stat-box">
-        <p class="stat-box__label">Средний чек</p>
-        <p class="stat-box__value">${formatMoney(Math.round(displaySpent / Math.max(txs.length, 1)))}</p>
+      <div class="stat-tile">
+        <p class="stat-tile__label">Средний чек</p>
+        <p class="stat-tile__value">${formatMoney(Math.round(displaySpent / Math.max(txs.length, 1)))}</p>
       </div>
-      <div class="stat-box">
-        <p class="stat-box__label">Операций</p>
-        <p class="stat-box__value">${state.transactions.length}</p>
+      <div class="stat-tile">
+        <p class="stat-tile__label">Операций</p>
+        <p class="stat-tile__value">${state.transactions.length}</p>
       </div>`;
 
     drawChart(txs, period);
+  }
+
+  function getCssColor(varName) {
+    return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
   }
 
   function drawChart(txs, period) {
@@ -209,16 +229,14 @@
       if (day >= 0 && day < days) buckets[days - 1 - day] += Math.abs(t.amount);
     });
     const max = Math.max(...buckets, 1);
-    const barW = (w - 40) / days - 4;
+    const barW = Math.max(4, (w - 32) / days - 3);
+    const primary = getCssColor("--md-primary") || "#a8c7fa";
 
     buckets.forEach((val, i) => {
-      const barH = (val / max) * (h - 40);
-      const x = 20 + i * (barW + 4);
-      const y = h - 20 - barH;
-      const grad = ctx.createLinearGradient(0, y, 0, h);
-      grad.addColorStop(0, "#6ee7b7");
-      grad.addColorStop(1, "#38bdf8");
-      ctx.fillStyle = grad;
+      const barH = (val / max) * (h - 36);
+      const x = 16 + i * (barW + 3);
+      const y = h - 24 - barH;
+      ctx.fillStyle = primary;
       ctx.beginPath();
       ctx.roundRect(x, y, barW, barH, 4);
       ctx.fill();
@@ -256,29 +274,23 @@
     renderBalance();
     renderPreview();
     renderCards();
-    renderStats("week");
+    renderStats(document.querySelector(".segmented__btn--active")?.dataset.period || "week");
   }
 
   function navigate(tab) {
     $$(".tab-panel").forEach((p) => {
       p.classList.toggle("tab-panel--active", p.dataset.tab === tab);
     });
-    $$(".nav-item[data-nav]").forEach((n) => {
-      n.classList.toggle("nav-item--active", n.dataset.nav === tab);
+    $$(".nav-bar__item[data-nav]").forEach((n) => {
+      n.classList.toggle("nav-bar__item--active", n.dataset.nav === tab);
     });
-    if (tab === "stats") renderStats(document.querySelector(".period-btn--active")?.dataset.period || "week");
-    if (tab === "home") {
-      const main = $("#app-main");
-      const panel = document.querySelector('.tab-panel[data-tab="history"]');
-      if (!panel) {
-        /* history is same list extended - reuse home with more items */
-      }
+    if (tab === "stats") {
+      renderStats(document.querySelector(".segmented__btn--active")?.dataset.period || "week");
     }
   }
 
   function openModal(id) {
-    const dialog = document.getElementById(id);
-    if (dialog) dialog.showModal();
+    document.getElementById(id)?.showModal();
   }
 
   function addTransaction(title, amount, category) {
@@ -289,15 +301,15 @@
       amount,
       date: new Date().toISOString(),
     });
-    if (amount < 0) state.balance += amount;
-    else state.balance += amount;
+    state.balance += amount;
     saveState();
     refreshUI();
   }
 
   function updatePinDots() {
-    const dots = $("#pin-dots").querySelectorAll("span");
-    dots.forEach((d, i) => d.classList.toggle("filled", i < pinBuffer.length));
+    $("#pin-dots").querySelectorAll("span").forEach((d, i) => {
+      d.classList.toggle("filled", i < pinBuffer.length);
+    });
   }
 
   function checkPin() {
@@ -306,7 +318,7 @@
       pinBuffer = "";
       updatePinDots();
       showApp();
-      toast("Добро пожаловать в NovaPay");
+      toast("Добро пожаловать");
     } else {
       $("#auth-error").hidden = false;
       $("#pin-dots").classList.add("shake");
@@ -316,23 +328,18 @@
     }
   }
 
-  /* PIN pad */
   $("#pin-pad").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-key]");
     if (!btn) return;
     const key = btn.dataset.key;
-    if (key === "back") {
-      pinBuffer = pinBuffer.slice(0, -1);
-    } else if (pinBuffer.length < 4) {
-      pinBuffer += key;
-    }
+    if (key === "back") pinBuffer = pinBuffer.slice(0, -1);
+    else if (pinBuffer.length < 4) pinBuffer += key;
     updatePinDots();
     $("#auth-error").hidden = true;
     checkPin();
   });
 
-  /* Navigation */
-  $$(".nav-item[data-nav]").forEach((btn) => {
+  $$(".nav-bar__item[data-nav]").forEach((btn) => {
     btn.addEventListener("click", () => navigate(btn.dataset.nav));
   });
 
@@ -340,11 +347,10 @@
     btn.addEventListener("click", () => {
       navigate("home");
       $("#tx-preview").innerHTML = renderTransactions();
-      toast("Полная история операций");
+      toast("Вся история");
     });
   });
 
-  /* Quick actions */
   document.body.addEventListener("click", (e) => {
     const action = e.target.closest("[data-action]")?.dataset.action;
     if (!action) return;
@@ -361,10 +367,10 @@
         openModal("modal-qr");
         break;
       case "pay":
-        toast("Оплата по NFC — демо-режим");
+        toast("NFC — демо");
         break;
       case "exchange":
-        toast("Курс USD/RUB: 92.45 · EUR/RUB: 99.12");
+        toast("USD 92.45 · EUR 99.12");
         break;
       case "hide-balance":
         state.hiddenBalance = !state.hiddenBalance;
@@ -401,22 +407,22 @@
       toast("Минимум 100 ₽");
       return;
     }
-    addTransaction("Пополнение счёта", amount, "income");
+    addTransaction("Пополнение", amount, "income");
     $("#modal-topup").close();
     e.target.reset();
     toast(`+${formatMoney(amount)}`);
   });
 
-  $$(".amount-presets button").forEach((btn) => {
+  $$(".filter-chip[data-amount]").forEach((btn) => {
     btn.addEventListener("click", () => {
       $("#topup-amount").value = btn.dataset.amount;
     });
   });
 
-  $$(".period-btn").forEach((btn) => {
+  $$(".segmented__btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      $$(".period-btn").forEach((b) => b.classList.remove("period-btn--active"));
-      btn.classList.add("period-btn--active");
+      $$(".segmented__btn").forEach((b) => b.classList.remove("segmented__btn--active"));
+      btn.classList.add("segmented__btn--active");
       renderStats(btn.dataset.period);
     });
   });
@@ -432,14 +438,13 @@
     });
     saveState();
     renderCards();
-    toast(`Карта •••• ${last4} выпущена`);
+    toast(`Карта •••• ${last4}`);
   });
 
   $("#cards-stack").addEventListener("click", (e) => {
     const cardEl = e.target.closest("[data-card-id]");
     if (!cardEl) return;
-    const id = cardEl.dataset.cardId;
-    const card = state.cards.find((c) => c.id === id);
+    const card = state.cards.find((c) => c.id === cardEl.dataset.cardId);
     if (!card) return;
     const action = e.target.closest("[data-card-action]")?.dataset.cardAction;
     if (action === "freeze") {
@@ -449,7 +454,7 @@
       toast(card.frozen ? "Карта заморожена" : "Карта активна");
     }
     if (action === "details") {
-      toast(`IBAN: RU12 3456 7890 ${card.last4} 0001`);
+      toast(`IBAN ·••• ${card.last4}`);
     }
   });
 
@@ -460,27 +465,25 @@
         state.theme = state.theme === "dark" ? "light" : "dark";
         saveState();
         applyTheme();
+        renderStats(document.querySelector(".segmented__btn--active")?.dataset.period || "week");
         toast(state.theme === "dark" ? "Тёмная тема" : "Светлая тема");
       } else if (s === "support") {
-        toast("Оператор ответит в течение 2 минут");
+        toast("Поддержка ответит за 2 мин");
       } else {
-        toast("Раздел в демо-режиме");
+        toast("Демо-режим");
       }
     });
   });
 
   $("#btn-logout").addEventListener("click", () => {
     showAuth();
-    toast("Вы вышли из аккаунта");
+    toast("Вы вышли");
   });
 
   $("#btn-notifications").addEventListener("click", () => {
-    toast("2 новых: кэшбэк 3% · лимит повышен");
+    toast("2 уведомления");
   });
 
-  /* Init */
   applyTheme();
-  if (sessionStorage.getItem("novapay-session")) {
-    showApp();
-  }
+  if (sessionStorage.getItem("novapay-session")) showApp();
 })();

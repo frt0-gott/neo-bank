@@ -1,242 +1,246 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0a0e17" />
-  <title>NovaPay — Ваш банк</title>
+  <meta name="theme-color" content="#1a1c1e" id="meta-theme" />
+  <title>NovaPay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"></div>
-
   <!-- Auth -->
   <section id="screen-auth" class="screen screen--active">
-    <div class="phone-frame">
-      <header class="auth-header">
-        <div class="logo">
-          <span class="logo__icon">◆</span>
-          <span class="logo__text">NovaPay</span>
-        </div>
-        <p class="auth-tagline">Банк нового поколения</p>
+    <div class="shell">
+      <header class="top-bar top-bar--center">
+        <span class="logo-mark material-symbols-outlined" aria-hidden="true">account_balance</span>
+        <h1 class="logo-title">NovaPay</h1>
       </header>
-      <div class="auth-card glass">
-        <h1>Добро пожаловать</h1>
-        <p class="muted">Демо-приложение. PIN: <kbd>1234</kbd></p>
-        <div class="pin-dots" id="pin-dots">
+
+      <div class="surface-card auth-panel">
+        <p class="label-large">Введите PIN</p>
+        <p class="body-small muted">Демо: <kbd>1234</kbd></p>
+        <div class="pin-dots" id="pin-dots" aria-label="PIN">
           <span></span><span></span><span></span><span></span>
         </div>
         <div class="pin-pad" id="pin-pad">
-          <button type="button" data-key="1">1</button>
-          <button type="button" data-key="2">2</button>
-          <button type="button" data-key="3">3</button>
-          <button type="button" data-key="4">4</button>
-          <button type="button" data-key="5">5</button>
-          <button type="button" data-key="6">6</button>
-          <button type="button" data-key="7">7</button>
-          <button type="button" data-key="8">8</button>
-          <button type="button" data-key="9">9</button>
-          <button type="button" class="pin-pad__empty" disabled></button>
-          <button type="button" data-key="0">0</button>
-          <button type="button" class="pin-pad__back" data-key="back" aria-label="Удалить">⌫</button>
+          <button type="button" class="pin-key" data-key="1">1</button>
+          <button type="button" class="pin-key" data-key="2">2</button>
+          <button type="button" class="pin-key" data-key="3">3</button>
+          <button type="button" class="pin-key" data-key="4">4</button>
+          <button type="button" class="pin-key" data-key="5">5</button>
+          <button type="button" class="pin-key" data-key="6">6</button>
+          <button type="button" class="pin-key" data-key="7">7</button>
+          <button type="button" class="pin-key" data-key="8">8</button>
+          <button type="button" class="pin-key" data-key="9">9</button>
+          <span class="pin-key pin-key--empty"></span>
+          <button type="button" class="pin-key" data-key="0">0</button>
+          <button type="button" class="pin-key pin-key--icon" data-key="back" aria-label="Удалить">
+            <span class="material-symbols-outlined">backspace</span>
+          </button>
         </div>
-        <p class="auth-error" id="auth-error" hidden>Неверный PIN</p>
+        <p class="body-small error-text" id="auth-error" hidden>Неверный PIN</p>
       </div>
     </div>
   </section>
 
-  <!-- App shell -->
+  <!-- App -->
   <section id="screen-app" class="screen">
-    <div class="phone-frame phone-frame--app">
-      <header class="app-top">
-        <div class="user-greet">
-          <span class="muted">Привет,</span>
-          <strong id="user-name">Алексей</strong>
+    <div class="shell shell--app">
+      <header class="top-bar">
+        <div>
+          <p class="label-medium muted">Счёт</p>
+          <p class="title-large" id="user-name">Алексей</p>
         </div>
         <button type="button" class="icon-btn" id="btn-notifications" aria-label="Уведомления">
-          <span class="notif-badge">2</span>
-          🔔
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="badge">2</span>
         </button>
       </header>
 
-      <main class="app-main" id="app-main">
-        <!-- Home -->
+      <main class="main-scroll" id="app-main">
         <div class="tab-panel tab-panel--active" data-tab="home">
-          <div class="balance-card">
-            <div class="balance-card__glow"></div>
-            <p class="balance-label">Общий баланс</p>
-            <p class="balance-amount" id="balance-total">0 ₽</p>
-            <div class="balance-actions">
-              <button type="button" class="chip-btn" data-action="topup">+ Пополнить</button>
-              <button type="button" class="chip-btn chip-btn--ghost" data-action="hide-balance" id="toggle-balance">Скрыть</button>
+          <section class="balance-block">
+            <p class="label-large muted">Баланс</p>
+            <p class="display-medium" id="balance-total">0 ₽</p>
+            <div class="btn-row">
+              <button type="button" class="btn-filled" data-action="topup">
+                <span class="material-symbols-outlined">add</span>
+                Пополнить
+              </button>
+              <button type="button" class="btn-tonal" data-action="hide-balance" id="toggle-balance">Скрыть</button>
             </div>
-          </div>
+          </section>
 
           <div class="cards-scroll">
-            <article class="bank-card bank-card--primary" id="main-card">
-              <div class="bank-card__chip"></div>
-              <p class="bank-card__number" id="card-number">•••• •••• •••• 4821</p>
-              <div class="bank-card__footer">
-                <div>
-                  <span class="muted tiny">Держатель</span>
-                  <p>ALEXEY NOVAK</p>
-                </div>
-                <div>
-                  <span class="muted tiny">Срок</span>
-                  <p>09/28</p>
-                </div>
-              </div>
+            <article class="payment-card">
+              <span class="material-symbols-outlined payment-card__icon">credit_card</span>
+              <p class="title-medium" id="card-number">•••• 4821</p>
+              <p class="body-small muted">ALEXEY NOVAK · 09/28</p>
             </article>
-            <article class="bank-card bank-card--savings">
-              <p class="bank-card__label">Накопления</p>
-              <p class="bank-card__balance" id="savings-balance">0 ₽</p>
-              <p class="muted tiny">5.2% годовых</p>
+            <article class="payment-card payment-card--tonal">
+              <p class="label-medium muted">Накопления</p>
+              <p class="headline-small" id="savings-balance">0 ₽</p>
+              <p class="body-small muted">5.2% годовых</p>
             </article>
           </div>
 
-          <h2 class="section-title">Быстрые действия</h2>
-          <div class="quick-grid">
-            <button type="button" class="quick-item" data-action="transfer">
-              <span class="quick-item__icon">↗</span>
+          <p class="title-small section-gap">Действия</p>
+          <div class="action-grid">
+            <button type="button" class="action-tile" data-action="transfer">
+              <span class="material-symbols-outlined">north_east</span>
               <span>Перевод</span>
             </button>
-            <button type="button" class="quick-item" data-action="pay">
-              <span class="quick-item__icon">📱</span>
+            <button type="button" class="action-tile" data-action="pay">
+              <span class="material-symbols-outlined">contactless</span>
               <span>Оплата</span>
             </button>
-            <button type="button" class="quick-item" data-action="qr">
-              <span class="quick-item__icon">▣</span>
-              <span>QR-код</span>
+            <button type="button" class="action-tile" data-action="qr">
+              <span class="material-symbols-outlined">qr_code_2</span>
+              <span>QR</span>
             </button>
-            <button type="button" class="quick-item" data-action="exchange">
-              <span class="quick-item__icon">⇄</span>
-              <span>Обмен</span>
+            <button type="button" class="action-tile" data-action="exchange">
+              <span class="material-symbols-outlined">currency_exchange</span>
+              <span>Курс</span>
             </button>
           </div>
 
-          <div class="section-row">
-            <h2 class="section-title">Операции</h2>
-            <button type="button" class="text-btn" data-nav="history">Все</button>
+          <div class="section-head">
+            <p class="title-small">История</p>
+            <button type="button" class="btn-text" data-nav="history">Все</button>
           </div>
-          <ul class="tx-list" id="tx-preview"></ul>
+          <ul class="list" id="tx-preview"></ul>
         </div>
 
-        <!-- Cards -->
         <div class="tab-panel" data-tab="cards">
-          <h2 class="section-title">Мои карты</h2>
-          <div class="cards-stack" id="cards-stack"></div>
-          <button type="button" class="primary-btn" id="btn-add-card">+ Выпустить виртуальную карту</button>
+          <p class="title-small section-gap">Карты</p>
+          <div id="cards-stack"></div>
+          <button type="button" class="btn-outlined full-width" id="btn-add-card">
+            <span class="material-symbols-outlined">add_card</span>
+            Новая виртуальная карта
+          </button>
         </div>
 
-        <!-- Stats -->
         <div class="tab-panel" data-tab="stats">
-          <h2 class="section-title">Аналитика</h2>
-          <div class="stats-period">
-            <button type="button" class="period-btn period-btn--active" data-period="week">Неделя</button>
-            <button type="button" class="period-btn" data-period="month">Месяц</button>
+          <p class="title-small section-gap">Аналитика</p>
+          <div class="segmented" role="tablist">
+            <button type="button" class="segmented__btn segmented__btn--active" data-period="week">Неделя</button>
+            <button type="button" class="segmented__btn" data-period="month">Месяц</button>
           </div>
-          <div class="chart-wrap glass">
-            <canvas id="spend-chart" width="320" height="160"></canvas>
+          <div class="surface-card chart-card">
+            <canvas id="spend-chart" width="320" height="140"></canvas>
           </div>
           <div class="stats-grid" id="stats-grid"></div>
         </div>
 
-        <!-- Profile -->
         <div class="tab-panel" data-tab="profile">
-          <div class="profile-hero glass">
+          <div class="profile-header surface-card">
             <div class="avatar" id="profile-avatar">АН</div>
-            <h2 id="profile-name">Алексей Новак</h2>
-            <p class="muted">Premium · с 2022</p>
+            <p class="title-large" id="profile-name">Алексей Новак</p>
+            <p class="body-medium muted">Premium</p>
           </div>
-          <ul class="settings-list">
-            <li><button type="button" data-setting="theme"><span>Тема</span><span id="theme-label">Тёмная</span></button></li>
-            <li><button type="button" data-setting="currency"><span>Валюта</span><span>RUB</span></button></li>
-            <li><button type="button" data-setting="security"><span>Безопасность</span><span>›</span></button></li>
-            <li><button type="button" data-setting="support"><span>Поддержка 24/7</span><span>›</span></button></li>
-          </ul>
-          <button type="button" class="danger-btn" id="btn-logout">Выйти</button>
+          <div class="list-card">
+            <button type="button" class="list-item" data-setting="theme">
+              <span class="material-symbols-outlined">dark_mode</span>
+              <span class="list-item__text">Тема</span>
+              <span class="list-item__trail" id="theme-label">Тёмная</span>
+            </button>
+            <button type="button" class="list-item" data-setting="currency">
+              <span class="material-symbols-outlined">payments</span>
+              <span class="list-item__text">Валюта</span>
+              <span class="list-item__trail">RUB</span>
+            </button>
+            <button type="button" class="list-item" data-setting="security">
+              <span class="material-symbols-outlined">shield</span>
+              <span class="list-item__text">Безопасность</span>
+              <span class="material-symbols-outlined list-item__chevron">chevron_right</span>
+            </button>
+            <button type="button" class="list-item" data-setting="support">
+              <span class="material-symbols-outlined">support_agent</span>
+              <span class="list-item__text">Поддержка</span>
+              <span class="material-symbols-outlined list-item__chevron">chevron_right</span>
+            </button>
+          </div>
+          <button type="button" class="btn-text danger full-width" id="btn-logout">Выйти</button>
         </div>
       </main>
 
-      <nav class="bottom-nav" aria-label="Навигация">
-        <button type="button" class="nav-item nav-item--active" data-nav="home">
-          <span class="nav-item__icon">⌂</span>
+      <nav class="nav-bar" aria-label="Навигация">
+        <button type="button" class="nav-bar__item nav-bar__item--active" data-nav="home">
+          <span class="material-symbols-outlined">home</span>
           <span>Главная</span>
         </button>
-        <button type="button" class="nav-item" data-nav="cards">
-          <span class="nav-item__icon">▭</span>
+        <button type="button" class="nav-bar__item" data-nav="cards">
+          <span class="material-symbols-outlined">credit_card</span>
           <span>Карты</span>
         </button>
-        <button type="button" class="nav-item nav-item--fab" data-action="transfer" aria-label="Перевод">
-          <span>+</span>
+        <button type="button" class="nav-bar__fab" data-action="transfer" aria-label="Перевод">
+          <span class="material-symbols-outlined">add</span>
         </button>
-        <button type="button" class="nav-item" data-nav="stats">
-          <span class="nav-item__icon">◔</span>
+        <button type="button" class="nav-bar__item" data-nav="stats">
+          <span class="material-symbols-outlined">bar_chart</span>
           <span>Статистика</span>
         </button>
-        <button type="button" class="nav-item" data-nav="profile">
-          <span class="nav-item__icon">◎</span>
+        <button type="button" class="nav-bar__item" data-nav="profile">
+          <span class="material-symbols-outlined">person</span>
           <span>Профиль</span>
         </button>
       </nav>
     </div>
   </section>
 
-  <!-- Modals -->
   <dialog class="modal" id="modal-transfer">
-    <form method="dialog" class="modal__inner glass" id="form-transfer">
-      <header class="modal__header">
-        <h3>Перевод</h3>
-        <button type="button" class="icon-btn modal-close" data-close>✕</button>
-      </header>
-      <label class="field">
-        <span>Кому</span>
-        <input type="text" id="transfer-to" placeholder="Имя или номер карты" required />
+    <form method="dialog" class="modal-sheet" id="form-transfer">
+      <div class="modal-sheet__handle"></div>
+      <h2 class="title-large">Перевод</h2>
+      <label class="text-field">
+        <span class="label-medium">Кому</span>
+        <input type="text" id="transfer-to" placeholder="Имя или карта" required />
       </label>
-      <label class="field">
-        <span>Сумма</span>
-        <input type="number" id="transfer-amount" min="1" step="1" placeholder="0" required />
+      <label class="text-field">
+        <span class="label-medium">Сумма</span>
+        <input type="number" id="transfer-amount" min="1" step="1" required />
       </label>
-      <label class="field">
-        <span>Комментарий</span>
+      <label class="text-field">
+        <span class="label-medium">Комментарий</span>
         <input type="text" id="transfer-note" placeholder="Необязательно" />
       </label>
-      <button type="submit" class="primary-btn">Отправить</button>
+      <button type="submit" class="btn-filled full-width">Отправить</button>
+      <button type="button" class="btn-text full-width modal-close" data-close>Отмена</button>
     </form>
   </dialog>
 
   <dialog class="modal" id="modal-topup">
-    <form method="dialog" class="modal__inner glass" id="form-topup">
-      <header class="modal__header">
-        <h3>Пополнение</h3>
-        <button type="button" class="icon-btn modal-close" data-close>✕</button>
-      </header>
-      <div class="amount-presets">
-        <button type="button" data-amount="1000">1 000 ₽</button>
-        <button type="button" data-amount="5000">5 000 ₽</button>
-        <button type="button" data-amount="10000">10 000 ₽</button>
+    <form method="dialog" class="modal-sheet" id="form-topup">
+      <div class="modal-sheet__handle"></div>
+      <h2 class="title-large">Пополнение</h2>
+      <div class="chip-row">
+        <button type="button" class="filter-chip" data-amount="1000">1 000 ₽</button>
+        <button type="button" class="filter-chip" data-amount="5000">5 000 ₽</button>
+        <button type="button" class="filter-chip" data-amount="10000">10 000 ₽</button>
       </div>
-      <label class="field">
-        <span>Своя сумма</span>
-        <input type="number" id="topup-amount" min="100" step="100" placeholder="0" required />
+      <label class="text-field">
+        <span class="label-medium">Сумма</span>
+        <input type="number" id="topup-amount" min="100" step="100" required />
       </label>
-      <button type="submit" class="primary-btn">Пополнить счёт</button>
+      <button type="submit" class="btn-filled full-width">Пополнить</button>
+      <button type="button" class="btn-text full-width modal-close" data-close>Отмена</button>
     </form>
   </dialog>
 
   <dialog class="modal" id="modal-qr">
-    <div class="modal__inner glass modal__inner--center">
-      <button type="button" class="icon-btn modal-close" data-close>✕</button>
+    <div class="modal-sheet modal-sheet--center">
+      <div class="modal-sheet__handle"></div>
       <div class="qr-box" id="qr-display"></div>
-      <p class="muted">Покажите код для оплаты</p>
+      <p class="body-medium muted">Покажите код кассиру</p>
+      <button type="button" class="btn-text full-width modal-close" data-close>Закрыть</button>
     </div>
   </dialog>
 
-  <div class="toast-container" id="toasts" aria-live="polite"></div>
-
+  <div class="snackbar-host" id="toasts" aria-live="polite"></div>
   <script src="js/app.js"></script>
 </body>
 </html>
